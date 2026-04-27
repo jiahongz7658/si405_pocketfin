@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PocketFin Architecture</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #0b111e; color: #cbd5e1; display: flex; flex-direction: column; align-items: center; padding: 32px 24px; }
+  h1 { font-size: 18px; color: #f1f5f9; margin-bottom: 28px; letter-spacing: .04em; }
+
+  .diagram { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; max-width: 820px; }
+
+  /* Layers */
+  .layer { width: 100%; border-radius: 12px; padding: 14px 18px; }
+  .fe  { background: #0c1d3a; border: 1.5px solid #3b82f6; }
+  .be  { background: #0f1428; border: 1.5px solid #4f46e5; }
+  .ext { background: #0d0d1a; border: 1.5px solid #7c3aed; }
+
+  .layer-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: #64748b; margin-bottom: 10px; }
+
+  /* Boxes */
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .box { border-radius: 8px; padding: 9px 12px; font-size: 11px; flex: 1; min-width: 120px; }
+  .box b { display: block; font-size: 12px; color: #f1f5f9; margin-bottom: 3px; }
+  .box span { color: #94a3b8; }
+
+  .ui   { background: #0f2957; border: 1px solid #3b82f6; }
+  .orch { background: #1a1757; border: 1.5px solid #818cf8; }
+  .ag   { background: #2a1a08; border: 1px solid #d97706; }
+  .tl   { background: #061e15; border: 1px solid #059669; }
+  .sv   { background: #1e0b40; border: 1px solid #7c3aed; }
+  .lc   { background: #111827; border: 1px solid #374151; }
+
+  /* Arrow */
+  .arrow { display: flex; flex-direction: column; align-items: center; padding: 6px 0; gap: 0; }
+  .arrow-label { font-size: 9.5px; font-family: monospace; color: #475569; background: #0b111e; border: 1px solid #1e293b; border-radius: 4px; padding: 2px 8px; white-space: nowrap; margin-bottom: 3px; }
+  .arrow-line { width: 1.5px; height: 18px; background: #334155; }
+  .arrow-tip  { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid #475569; }
+
+  /* Pipeline */
+  .pipe { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin-top: 8px; }
+  .step { background: #0f1835; border: 1px solid #3730a3; border-radius: 6px; padding: 5px 9px; font-size: 10.5px; color: #c7d2fe; white-space: nowrap; }
+  .step em { display: block; font-size: 9px; color: #6366f1; font-style: normal; }
+  .arr { color: #3730a3; font-size: 14px; padding: 0 4px; }
+</style>
+</head>
+<body>
+
+<h1>PocketFin — Architecture</h1>
+
+<div class="diagram">
+
+  <!-- FRONTEND -->
+  <div class="layer fe">
+    <div class="layer-title">Frontend — React 18 · :3000</div>
+    <div class="row">
+      <div class="box ui"><b>Upload Screen</b><span>File / paste text · language select</span></div>
+      <div class="box ui"><b>Report Screen</b><span>5 tabs · KPI cards · Chat · PDF export</span></div>
+      <div class="box ui" style="flex:.6"><b>charts.js</b><span>SVG bar, donut, waterfall</span></div>
+      <div class="box ui" style="flex:.6"><b>data.js</b><span>i18n · demo data</span></div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <div class="arrow-label">POST /analyze · POST /chat · POST /translate · DELETE /session/{id}</div>
+    <div class="arrow-line"></div>
+    <div class="arrow-tip"></div>
+  </div>
+
+  <!-- BACKEND -->
+  <div class="layer be">
+    <div class="layer-title">Backend — FastAPI · :8000</div>
+
+    <!-- Orchestrator + pipeline -->
+    <div class="box orch" style="flex:none; width:100%; margin-bottom:8px">
+      <b>Orchestrator — agents/orchestrator.py</b>
+      <div class="pipe">
+        <div class="step"><em>1</em>OCR</div><div class="arr">→</div>
+        <div class="step"><em>2</em>Classify</div><div class="arr">→</div>
+        <div class="step"><em>3</em>Extract</div><div class="arr">→</div>
+        <div class="step"><em>4</em>Chunk+Index</div><div class="arr">→</div>
+        <div class="step"><em>5</em>Retrieve</div><div class="arr">→</div>
+        <div class="step"><em>6</em>Report</div><div class="arr">→</div>
+        <div class="step"><em>7</em>Visualize</div><div class="arr">→</div>
+        <div class="step"><em>8</em>Translate</div><div class="arr">→</div>
+        <div class="step"><em>9</em>Evaluate</div>
+      </div>
+    </div>
+
+    <!-- Agents row -->
+    <div class="row" style="margin-bottom:8px">
+      <div class="box ag"><b>extractor.py</b><span>Classify doc type · extract fields → Pydantic schema</span></div>
+      <div class="box ag"><b>analyst.py</b><span>Generate report · pain points · Q&A with citations</span></div>
+      <div class="box ag"><b>translator.py</b><span>EN → ES ZH FR AR HI PT VI</span></div>
+      <div class="box ag"><b>evaluator.py</b><span>Faithfulness · relevance scores</span></div>
+    </div>
+
+    <!-- Tools row -->
+    <div class="row">
+      <div class="box tl"><b>ocr.py</b><span>pdfplumber → Tesseract fallback</span></div>
+      <div class="box tl"><b>retrieval.py</b><span>BM25 (40%) + FAISS (60%) hybrid search</span></div>
+      <div class="box tl"><b>viz.py</b><span>Chart spec JSON → frontend renders</span></div>
+      <div class="box tl"><b>schemas/financial.py</b><span>IncomeStatement · BalanceSheet · CashFlow · TaxSummary</span></div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <div class="arrow-label">Claude API calls · local embeddings · local OCR binary</div>
+    <div class="arrow-line"></div>
+    <div class="arrow-tip"></div>
+  </div>
+
+  <!-- EXTERNAL -->
+  <div class="layer ext">
+    <div class="layer-title">External &amp; Local Dependencies</div>
+    <div class="row">
+      <div class="box sv"><b>Anthropic Claude API</b><span>Classify · extract · report · translate · evaluate</span></div>
+      <div class="box lc"><b>sentence-transformers (local)</b><span>all-MiniLM-L6-v2 → 384-dim FAISS index</span></div>
+      <div class="box lc"><b>Tesseract OCR (local)</b><span>Scanned PDFs &amp; images · pdfplumber for text PDFs</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
